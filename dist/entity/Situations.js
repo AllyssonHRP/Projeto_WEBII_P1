@@ -24,7 +24,7 @@ __decorate([
     __metadata("design:type", String)
 ], Situation.prototype, "nameSituation", void 0);
 __decorate([
-    (0, typeorm_1.OneToMany)(() => Users_1.User, (user) => user.situation),
+    (0, typeorm_1.OneToMany)(() => Users_1.Users, (user) => user.situation),
     __metadata("design:type", Array)
 ], Situation.prototype, "users", void 0);
 __decorate([

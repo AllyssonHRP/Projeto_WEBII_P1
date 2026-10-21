@@ -1,5 +1,5 @@
 import { Entity, PrimaryGeneratedColumn, Column, OneToMany, } from "typeorm";
-import { User } from "./Users";
+import { Users } from "./Users";
 
 @Entity ("situations")
 export class Situation {
@@ -9,8 +9,8 @@ export class Situation {
     @Column({unique: true})
     nameSituation!: string;
 
-    @OneToMany(() => User, (user) => user.situation)
-    users!: User[];
+    @OneToMany(() => Users, (user) => user.situation)
+    users!: Users[];
 
     @Column({type: "timestamp", default: () => "CURRENT_TIMESTAMP"})
     createdAt!: string;

@@ -2,38 +2,15 @@ import { MigrationInterface, QueryRunner, Table} from "typeorm";
 
 export class CreateSituationsTable1787868843616 implements MigrationInterface {
 
-    public async up(queryRunner: QueryRunner): Promise<void> {
-        await queryRunner.createTable(new Table({
-            name: "situations",
-            columns: [
-                {
-                    name: "id",
-                    type: "int",
-                    isPrimary: true,
-                    isGenerated: true,
-                    generationStrategy: "increment"
-                },
-                {
-                    name: "nameSituation",
-                    type: "varchar",
-                    isUnique: true,
-                },
-                {
-                    name: "createdAt",
-                    type: "timestamp",
-                    default: "CURRENT_TIMESTAMP"
-                },
-                {
-                    name: "updatedAt",
-                    type: "timestamp",
-                    default: "CURRENT_TIMESTAMP",
-                    onUpdate: "CURRENT_TIMESTAMP"
-                }
-            ]
-        }));
+        public async up(queryRunner: QueryRunner): Promise<void> {
+        await queryRunner.query(`CREATE TABLE \`products\` (\`id\` int NOT NULL AUTO_INCREMENT, \`nameProduct\` varchar(255) NOT NULL, \`description\` text NULL, \`price\` decimal(10,2) NOT NULL, \`createdAt\` datetime(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6), \`updatedAt\` datetime(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6), \`productCategoryId\` int NULL, \`productSituationId\` int NULL, PRIMARY KEY (\`id\`)) ENGINE=InnoDB`);
+        await queryRunner.query(`ALTER TABLE \`products\` ADD CONSTRAINT \`FK_5210b3add61b23c9c2d1bbc187d\` FOREIGN KEY (\`productCategoryId\`) REFERENCES \`product_categories\`(\`id\`) ON DELETE CASCADE ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE \`products\` ADD CONSTRAINT \`FK_08373177393dc876d7366349774\` FOREIGN KEY (\`productSituationId\`) REFERENCES \`product_situations\`(\`id\`) ON DELETE CASCADE ON UPDATE NO ACTION`);
     }
 
     public async down(queryRunner: QueryRunner): Promise<void> {
-        await queryRunner.dropTable("situations");
+        await queryRunner.query(`ALTER TABLE \`products\` DROP FOREIGN KEY \`FK_08373177393dc876d7366349774\``);
+        await queryRunner.query(`ALTER TABLE \`products\` DROP FOREIGN KEY \`FK_5210b3add61b23c9c2d1bbc187d\``);
+        await queryRunner.query(`DROP TABLE \`products\``);
     }
 }

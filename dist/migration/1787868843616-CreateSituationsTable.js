@@ -10,43 +10,19 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.CreateSituationsTable1787868843616 = void 0;
-const typeorm_1 = require("typeorm");
 class CreateSituationsTable1787868843616 {
     up(queryRunner) {
         return __awaiter(this, void 0, void 0, function* () {
-            yield queryRunner.createTable(new typeorm_1.Table({
-                name: "situations",
-                columns: [
-                    {
-                        name: "id",
-                        type: "int",
-                        isPrimary: true,
-                        isGenerated: true,
-                        generationStrategy: "increment"
-                    },
-                    {
-                        name: "nameSituation",
-                        type: "varchar",
-                        isUnique: true,
-                    },
-                    {
-                        name: "createdAt",
-                        type: "timestamp",
-                        default: "CURRENT_TIMESTAMP"
-                    },
-                    {
-                        name: "updatedAt",
-                        type: "timestamp",
-                        default: "CURRENT_TIMESTAMP",
-                        onUpdate: "CURRENT_TIMESTAMP"
-                    }
-                ]
-            }));
+            yield queryRunner.query(`CREATE TABLE \`products\` (\`id\` int NOT NULL AUTO_INCREMENT, \`nameProduct\` varchar(255) NOT NULL, \`description\` text NULL, \`price\` decimal(10,2) NOT NULL, \`createdAt\` datetime(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6), \`updatedAt\` datetime(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6), \`productCategoryId\` int NULL, \`productSituationId\` int NULL, PRIMARY KEY (\`id\`)) ENGINE=InnoDB`);
+            yield queryRunner.query(`ALTER TABLE \`products\` ADD CONSTRAINT \`FK_5210b3add61b23c9c2d1bbc187d\` FOREIGN KEY (\`productCategoryId\`) REFERENCES \`product_categories\`(\`id\`) ON DELETE CASCADE ON UPDATE NO ACTION`);
+            yield queryRunner.query(`ALTER TABLE \`products\` ADD CONSTRAINT \`FK_08373177393dc876d7366349774\` FOREIGN KEY (\`productSituationId\`) REFERENCES \`product_situations\`(\`id\`) ON DELETE CASCADE ON UPDATE NO ACTION`);
         });
     }
     down(queryRunner) {
         return __awaiter(this, void 0, void 0, function* () {
-            yield queryRunner.dropTable("situations");
+            yield queryRunner.query(`ALTER TABLE \`products\` DROP FOREIGN KEY \`FK_08373177393dc876d7366349774\``);
+            yield queryRunner.query(`ALTER TABLE \`products\` DROP FOREIGN KEY \`FK_5210b3add61b23c9c2d1bbc187d\``);
+            yield queryRunner.query(`DROP TABLE \`products\``);
         });
     }
 }

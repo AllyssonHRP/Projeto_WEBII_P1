@@ -9,37 +9,37 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.User = void 0;
+exports.Users = void 0;
 const typeorm_1 = require("typeorm");
 const Situations_1 = require("./Situations");
-let User = class User {
+let Users = class Users {
 };
-exports.User = User;
+exports.Users = Users;
 __decorate([
     (0, typeorm_1.PrimaryGeneratedColumn)(),
     __metadata("design:type", Number)
-], User.prototype, "id", void 0);
+], Users.prototype, "id", void 0);
 __decorate([
     (0, typeorm_1.Column)(),
     __metadata("design:type", String)
-], User.prototype, "name", void 0);
+], Users.prototype, "name", void 0);
 __decorate([
     (0, typeorm_1.Column)({ unique: true }),
     __metadata("design:type", String)
-], User.prototype, "email", void 0);
+], Users.prototype, "email", void 0);
 __decorate([
     (0, typeorm_1.ManyToOne)(() => Situations_1.Situation, (situation) => situation.users),
     (0, typeorm_1.JoinColumn)({ name: "situation_id" }),
     __metadata("design:type", Situations_1.Situation)
-], User.prototype, "situation", void 0);
+], Users.prototype, "situation", void 0);
 __decorate([
     (0, typeorm_1.Column)({ type: "timestamp", default: () => "CURRENT_TIMESTAMP" }),
     __metadata("design:type", String)
-], User.prototype, "createdAt", void 0);
+], Users.prototype, "createdAt", void 0);
 __decorate([
     (0, typeorm_1.Column)({ type: "timestamp", default: () => "CURRENT_TIMESTAMP", onUpdate: "CURRENT_TIMESTAMP" }),
     __metadata("design:type", Number)
-], User.prototype, "updatedAt", void 0);
-exports.User = User = __decorate([
+], Users.prototype, "updatedAt", void 0);
+exports.Users = Users = __decorate([
     (0, typeorm_1.Entity)("users")
-], User);
+], Users);

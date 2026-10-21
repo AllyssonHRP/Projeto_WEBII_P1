@@ -13,5 +13,6 @@
     "experimentalDecorators": true,
     "resolveJsonModule": true,
     "ignoreDeprecations": "6.0" 
+    //"moduleResolution": "nodenext",
   }
 }

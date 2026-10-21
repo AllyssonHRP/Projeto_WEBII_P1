@@ -22,8 +22,7 @@ router.get("/situations", async (req: Request, res: Response) => {
 
     res.status(200).json(result);
     return;
-    
-    // Calcular o offset para a consulta
+
   } catch (error) {
     res.status(500).json({
       messagem: "Erro ao buscar situações!",

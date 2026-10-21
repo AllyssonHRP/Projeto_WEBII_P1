@@ -1,61 +1,16 @@
-import { MigrationInterface, QueryRunner, Table, TableForeignKey} from "typeorm";
+import { MigrationInterface, QueryRunner, Table, TableForeignKey } from "typeorm";
 
 export class CreateUsersTable1787868854995 implements MigrationInterface {
 
     public async up(queryRunner: QueryRunner): Promise<void> {
-        await queryRunner.createTable(new Table({
-            name: "situations",
-            columns: [
-                {
-                    name: "id",
-                    type: "int",
-                    isPrimary: true,
-                    isGenerated: true,
-                    generationStrategy: "increment"
-                },
-                {
-                    name: "name",
-                    type: "varchar",
-                },
-                {
-                    name: "email",
-                    type: "varchar",
-                    isUnique: true
-                },
-                {
-                    name: "situationId",
-                    type: "int",
-                },
-                {
-                    name: "createdAt",
-                    type: "timestamp",
-                    default: "CURRENT_TIMESTAMP"
-                },
-                {
-                    name: "updatedAt",
-                    type: "timestamp",
-                    default: "CURRENT_TIMESTAMP",
-                    onUpdate: "CURRENT_TIMESTAMP"
-                }
-            ]
-        }));
-
-        //Criar a chave estrangeira para a tabela "situations"
-
-        await queryRunner.createForeignKey("users", new TableForeignKey({
-            columnNames: ["situationId"],
-            referencedColumnNames: ["id"],
-            referencedTableName: "situations",
-            onDelete: "CASCADE"
-        }));
+        await queryRunner.query(`CREATE TABLE \`users\` (\`id\` int NOT NULL AUTO_INCREMENT, \`name\` varchar(255) NOT NULL, \`email\` varchar(255) NOT NULL, \`createdAt\` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP, \`updatedAt\` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP, \`situationId\` int NULL, UNIQUE INDEX \`IDX_97672ac88f789774dd47f7c8be\` (\`email\`), PRIMARY KEY (\`id\`)) ENGINE=InnoDB`);
+        await queryRunner.query(`ALTER TABLE \`users\` ADD CONSTRAINT \`FK_c62a4ef5764043d37f9eb344420\` FOREIGN KEY (\`situationId\`) REFERENCES \`situations\`(\`id\`) ON DELETE NO ACTION ON UPDATE NO ACTION`);
     }
 
     public async down(queryRunner: QueryRunner): Promise<void> {
-        const table = await queryRunner.getTable("users");
-        const foreignKey = table!.foreignKeys.find(fk => fk.columnNames.indexOf("situationId"));
-        if (foreignKey) {
-            await queryRunner.dropForeignKey("users", foreignKey);
-        }
-        await queryRunner.dropTable("users");
+        await queryRunner.query(`ALTER TABLE \`users\` DROP FOREIGN KEY \`FK_c62a4ef5764043d37f9eb344420\``);
+        await queryRunner.query(`DROP INDEX \`IDX_97672ac88f789774dd47f7c8be\` ON \`users\``);
+        await queryRunner.query(`DROP TABLE \`users\``);
     }
 }
+

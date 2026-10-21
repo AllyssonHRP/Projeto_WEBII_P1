@@ -2,7 +2,7 @@ import { Entity, PrimaryGeneratedColumn, Column, OneToMany ,ManyToOne, JoinColum
 import { Situation } from "./Situations";
 
 @Entity ("users")
-export class User {
+export class Users {
     @PrimaryGeneratedColumn()
     id!: number;
 

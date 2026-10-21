@@ -1,5 +1,5 @@
-import { AppDataSource } from "../data-source";
-import CreateSituationsSeeds from "../seeds/CreateSituationsSeeds";
+import { AppDataSource } from "./data-source";
+import CreateSituationsSeeds from "./seeds/CreateSituationsSeeds";
 
 const runSeeds = async () => {
   console.log("Conectando ao banco de dados...");
