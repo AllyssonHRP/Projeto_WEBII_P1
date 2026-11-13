@@ -1,4 +1,5 @@
 import express, { Request, Response } from "express";
+import * as yup from "yup";
 
 import { AppDataSource } from "../data-source";
 import { Situation } from "../entity/Situations";
@@ -9,6 +10,18 @@ const router = express.Router()
 // Rota para buscar todas as situações com paginação
 router.get("/situations", async (req: Request, res: Response) => {
   try {
+
+    var data = req.body;
+    // Validação dos dados recebidos
+
+    const schema = yup.object().shape({
+      nameSituation: yup.string()
+        .required("O nome da situação é obrigatório")
+        .min(3, "O nome da situação deve ter no mínimo 3 caracteres")
+    });
+
+    await schema.validate(data, { abortEarly: false });
+
     const situationRepository = AppDataSource.getRepository(Situation);
 
     // Obter o número da página a partir da query string, padrão é 1
@@ -24,10 +37,16 @@ router.get("/situations", async (req: Request, res: Response) => {
     return;
 
   } catch (error) {
+    if (error instanceof yup.ValidationError) {
+      res.status(400).json({
+        messagem: error.errors,
+      });
+      return;
+    }
+    
     res.status(500).json({
       messagem: "Erro ao buscar situações!",
     });
-    return;
   }
 });
 
