@@ -1,5 +1,6 @@
 import express, { Request, Response } from "express";
 import * as yup from "yup";
+import { Not } from "typeorm";
 
 import { AppDataSource } from "../data-source";
 import { Situation } from "../entity/Situations";
@@ -85,6 +86,24 @@ router.put("/situations/:id", async (req: Request, res: Response) => {
       });
       return;
     }
+
+    // Verificar se já existe OUTRA situação com o mesmo nome (ignorando o próprio registro)
+    if (data.nameSituation) {
+      const existingSituation = await situationRepository.findOne({
+        where: {
+          nameSituation: data.nameSituation,
+          id: Not(parseInt(String(id), 10)),
+        },
+      });
+
+      if (existingSituation) {
+        res.status(400).json({
+          messagem: "Já existe uma situação cadastrada com esse nome!",
+        });
+        return;
+      }
+    }
+
     situationRepository.merge(situations, data);
     const updatedSituation = await situationRepository.save(situations);
     res.status(200).json({
@@ -127,6 +146,19 @@ router.post("/situations", async (req: Request, res: Response) => {
   try {
     var data = req.body;
     const newSituationRepository = AppDataSource.getRepository(Situation);
+
+    // Verificar se já existe uma situação com o mesmo nome
+    const existingSituation = await newSituationRepository.findOne({
+      where: { nameSituation: data.nameSituation },
+    });
+
+    if (existingSituation) {
+      res.status(400).json({
+        messagem: "Já existe uma situação cadastrada com esse nome!",
+      });
+      return;
+    }
+
     const newSituation = newSituationRepository.create(data);
     await newSituationRepository.save(newSituation);
 
