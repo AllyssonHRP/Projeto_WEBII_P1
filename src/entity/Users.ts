@@ -13,7 +13,7 @@ export class Users {
     email!: string;
 
     @ManyToOne(() => Situation, (situation) => situation.users)
-    @JoinColumn({name: "situation_id"})
+    @JoinColumn({name: "situationId"})
     situation!: Situation;
 
     @Column({type: "timestamp", default: () => "CURRENT_TIMESTAMP"})

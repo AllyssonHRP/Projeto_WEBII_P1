@@ -21,9 +21,9 @@ class CreateSituationsSeeds {
                 return;
             }
             const situations = [
-                { name: "Ativo" },
-                { name: "Inativo" },
-                { name: "Pendente" },
+                { nameSituation: "Ativo" },
+                { nameSituation: "Inativo" },
+                { nameSituation: "Pendente" },
             ];
             yield situationRepository.save(situations);
             console.log("Seed concluído com sucesso! Situações criadas com sucesso.");

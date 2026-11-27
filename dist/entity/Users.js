@@ -29,7 +29,7 @@ __decorate([
 ], Users.prototype, "email", void 0);
 __decorate([
     (0, typeorm_1.ManyToOne)(() => Situations_1.Situation, (situation) => situation.users),
-    (0, typeorm_1.JoinColumn)({ name: "situation_id" }),
+    (0, typeorm_1.JoinColumn)({ name: "situationId" }),
     __metadata("design:type", Situations_1.Situation)
 ], Users.prototype, "situation", void 0);
 __decorate([

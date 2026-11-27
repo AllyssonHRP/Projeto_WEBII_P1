@@ -15,12 +15,12 @@ export default class CreateSituationsSeeds {
         }
 
         const situations = [
-            { name: "Ativo" },
-            { name: "Inativo" },
-            { name: "Pendente" },
+            { nameSituation: "Ativo" },
+            { nameSituation: "Inativo" },
+            { nameSituation: "Pendente" },
         ];
 
-        await situationRepository.save(situations as any);
+        await situationRepository.save(situations);
         console.log("Seed concluído com sucesso! Situações criadas com sucesso.");
 
     }

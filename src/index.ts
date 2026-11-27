@@ -20,6 +20,7 @@ import ProductCategoryController from "./controllers/ProductCategoryController";
 import ProductSituationController from "./controllers/ProductSituationController";
 import ProductController from "./controllers/ProductController";
 import TestConnectionController from "./controllers/TestConnectionController";
+import UsersController from "./controllers/UsersController";
 
 
 import { AppDataSource } from "./data-source"; 
@@ -27,6 +28,7 @@ import { AppDataSource } from "./data-source";
 app.use("/", AuthController);
 app.use("/", ProductCategoryController);
 app.use("/", SituationsController);
+app.use("/", UsersController);
 app.use("/", ProductSituationController);
 app.use("/", ProductController);
 app.use("/", TestConnectionController);
