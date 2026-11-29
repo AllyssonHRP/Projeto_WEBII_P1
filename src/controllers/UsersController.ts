@@ -11,6 +11,8 @@ import { PaginationService } from "../services/PaginationServices";
 import * as yup from "yup";
 // Importar o Not do TypeORM para ignorar o próprio ID na edição
 import { Not } from "typeorm";
+// Importar o bcryptjs para criptografar a senha
+import bcrypt from "bcryptjs";
 
 // Criar a aplicação Express
 const router = express.Router();
@@ -130,6 +132,9 @@ router.post("/users", async (req: Request, res: Response) => {
       return;
     }
 
+    // Criptografar a senha antes de salvar (peso 10)
+    data.password = await bcrypt.hash(data.password, 10);
+
     // Criar o novo usuário com os dados recebidos
     const newUser = userRepository.create({
       name: data.name,
@@ -243,6 +248,69 @@ router.put("/users/:id", async (req: Request, res: Response) => {
     // Erro de servidor
     res.status(500).json({
       messagem: "Erro ao atualizar o usuário!",
+    });
+    return;
+  }
+});
+
+// Alterar somente a senha do usuário
+// Postman: PATCH http://localhost:8080/users-password/1
+// Corpo (JSON): { "password": "123456" }
+router.patch("/users-password/:id", async (req: Request, res: Response) => {
+  try {
+    // Obter o ID da rota e os dados do corpo da requisição
+    const { id } = req.params;
+    const data = req.body;
+
+    // Validar a senha com o Yup
+    const passwordSchema = yup.object().shape({
+      password: yup.string()
+        .required("O campo senha é obrigatório!")
+        .min(6, "O campo senha deve ter no mínimo 6 caracteres!"),
+    });
+
+    await passwordSchema.validate(data, { abortEarly: false });
+
+    // Obter o repositório da entidade Users
+    const userRepository = AppDataSource.getRepository(Users);
+
+    // Buscar o usuário pelo ID
+    const user = await userRepository.findOneBy({ id: parseInt(String(id), 10) });
+
+    if (!user) {
+      res.status(404).json({
+        messagem: "Usuário não encontrado!",
+      });
+      return;
+    }
+
+    // Criptografar a nova senha (peso 10)
+    data.password = await bcrypt.hash(data.password, 10);
+
+    // Atualizar somente a senha
+    userRepository.merge(user, { password: data.password });
+
+    // Salvar a alteração no banco de dados
+    const updatedUser = await userRepository.save(user);
+
+    // Retornar mensagem de sucesso
+    res.status(200).json({
+      messagem: "Senha do usuário atualizada com sucesso!",
+      user: updatedUser,
+    });
+    return;
+  } catch (error) {
+    // Erro de validação do Yup
+    if (error instanceof yup.ValidationError) {
+      res.status(400).json({
+        messagem: error.errors,
+      });
+      return;
+    }
+
+    // Erro de servidor
+    res.status(500).json({
+      messagem: "Erro ao atualizar a senha do usuário!",
     });
     return;
   }

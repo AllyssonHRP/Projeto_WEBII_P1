@@ -502,6 +502,33 @@
 							"response": []
 						},
 						{
+							"name": "Alteração de Senha",
+							"request": {
+								"method": "PATCH",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"password\":\"123456\"\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{ambiente}}/users-password/{{ID}}",
+									"host": [
+										"{{ambiente}}"
+									],
+									"path": [
+										"users-password",
+										"{{ID}}"
+									]
+								}
+							},
+							"response": []
+						},
+						{
 							"name": "Remoção",
 							"request": {
 								"method": "DELETE",
