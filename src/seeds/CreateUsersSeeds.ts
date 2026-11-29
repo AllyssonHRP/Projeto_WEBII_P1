@@ -29,8 +29,8 @@ export default class CreateUsersSeeds {
 
     // Dados dos usuários que serão cadastrados
     const users = [
-      { name: "Allysson", email: "allysson@email.com", situation },
-      { name: "Usuário Teste", email: "teste@email.com", situation },
+      { name: "Allysson", email: "allysson@email.com", password: "123456", situation },
+      { name: "Usuário Teste", email: "teste@email.com", password: "123456", situation },
     ];
 
     // Salvar os usuários no banco de dados

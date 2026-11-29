@@ -11,6 +11,8 @@
     "start": "node dist/index.js",
     "watch": "tsc --watch",
     "seed": "tsc && node dist/run-seeds.js",
+    "migration:run": "tsc && typeorm migration:run -d dist/data-source.js",
+    "migration:revert": "tsc && typeorm migration:revert -d dist/data-source.js",
     "start:watch": "concurrently \"npm run watch\"  \"node --watch dist/index.js\"",
     "test": "echo \"Error: no test specified\" && exit 1"
   },

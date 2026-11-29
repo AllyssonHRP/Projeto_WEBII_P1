@@ -72,6 +72,12 @@ const userSchema = yup.object().shape({
         .typeError("A situação deve ser um número!")
         .required("O campo situação é obrigatório!"),
 });
+// Esquema de validação do cadastro: os mesmos campos + a senha (obrigatória no cadastro)
+const createUserSchema = userSchema.shape({
+    password: yup.string()
+        .required("O campo senha é obrigatório!")
+        .min(6, "O campo senha deve ter no mínimo 6 caracteres!"),
+});
 // Listar os usuários com paginação
 // Postman: GET http://localhost:8080/users?page=1&limit=10
 router.get("/users", (req, res) => __awaiter(void 0, void 0, void 0, function* () {
@@ -126,13 +132,13 @@ router.get("/users/:id", (req, res) => __awaiter(void 0, void 0, void 0, functio
 }));
 // Cadastrar um novo usuário
 // Postman: POST http://localhost:8080/users
-// Corpo (JSON): { "name": "Allysson", "email": "allysson@email.com", "situationId": 1 }
+// Corpo (JSON): { "name": "Allysson", "email": "allysson@email.com", "password": "123456", "situationId": 1 }
 router.post("/users", (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     try {
         // Receber os dados enviados no corpo da requisição
         const data = req.body;
-        // Validar os dados com o Yup
-        yield userSchema.validate(data, { abortEarly: false });
+        // Validar os dados com o Yup (incluindo a senha)
+        yield createUserSchema.validate(data, { abortEarly: false });
         // Obter os repositórios de usuários e situações
         const userRepository = data_source_1.AppDataSource.getRepository(Users_1.Users);
         const situationRepository = data_source_1.AppDataSource.getRepository(Situations_1.Situation);
@@ -158,6 +164,7 @@ router.post("/users", (req, res) => __awaiter(void 0, void 0, void 0, function* 
         const newUser = userRepository.create({
             name: data.name,
             email: data.email,
+            password: data.password,
             situation,
         });
         // Salvar o usuário no banco de dados

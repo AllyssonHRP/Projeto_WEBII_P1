@@ -28,6 +28,13 @@ const userSchema = yup.object().shape({
     .required("O campo situação é obrigatório!"),
 });
 
+// Esquema de validação do cadastro: os mesmos campos + a senha (obrigatória no cadastro)
+const createUserSchema = userSchema.shape({
+  password: yup.string()
+    .required("O campo senha é obrigatório!")
+    .min(6, "O campo senha deve ter no mínimo 6 caracteres!"),
+});
+
 // Listar os usuários com paginação
 // Postman: GET http://localhost:8080/users?page=1&limit=10
 router.get("/users", async (req: Request, res: Response) => {
@@ -88,14 +95,14 @@ router.get("/users/:id", async (req: Request, res: Response) => {
 
 // Cadastrar um novo usuário
 // Postman: POST http://localhost:8080/users
-// Corpo (JSON): { "name": "Allysson", "email": "allysson@email.com", "situationId": 1 }
+// Corpo (JSON): { "name": "Allysson", "email": "allysson@email.com", "password": "123456", "situationId": 1 }
 router.post("/users", async (req: Request, res: Response) => {
   try {
     // Receber os dados enviados no corpo da requisição
     const data = req.body;
 
-    // Validar os dados com o Yup
-    await userSchema.validate(data, { abortEarly: false });
+    // Validar os dados com o Yup (incluindo a senha)
+    await createUserSchema.validate(data, { abortEarly: false });
 
     // Obter os repositórios de usuários e situações
     const userRepository = AppDataSource.getRepository(Users);
@@ -127,6 +134,7 @@ router.post("/users", async (req: Request, res: Response) => {
     const newUser = userRepository.create({
       name: data.name,
       email: data.email,
+      password: data.password,
       situation,
     });
 

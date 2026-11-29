@@ -28,6 +28,10 @@ __decorate([
     __metadata("design:type", String)
 ], Users.prototype, "email", void 0);
 __decorate([
+    (0, typeorm_1.Column)(),
+    __metadata("design:type", String)
+], Users.prototype, "password", void 0);
+__decorate([
     (0, typeorm_1.ManyToOne)(() => Situations_1.Situation, (situation) => situation.users),
     (0, typeorm_1.JoinColumn)({ name: "situationId" }),
     __metadata("design:type", Situations_1.Situation)
