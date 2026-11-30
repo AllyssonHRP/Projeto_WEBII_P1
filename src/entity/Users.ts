@@ -1,5 +1,7 @@
 import { Entity, PrimaryGeneratedColumn, Column, OneToMany ,ManyToOne, JoinColumn } from "typeorm";
 import { Situation } from "./Situations";
+// Importar o bcryptjs para comparar a senha
+import bcrypt from "bcryptjs";
 
 @Entity ("users")
 export class Users {
@@ -24,4 +26,9 @@ export class Users {
 
     @Column({type: "timestamp", default: () => "CURRENT_TIMESTAMP", onUpdate: "CURRENT_TIMESTAMP"})
     updatedAt!: number;
+
+    // Comparar a senha digitada com a senha criptografada salva no banco
+    async comparePassword(password: string): Promise<boolean> {
+        return bcrypt.compare(password, this.password);
+    }
 }
