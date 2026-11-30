@@ -60,6 +60,8 @@ const yup = __importStar(require("yup"));
 const typeorm_1 = require("typeorm");
 // Importar o bcryptjs para criptografar a senha
 const bcryptjs_1 = __importDefault(require("bcryptjs"));
+// Importar o middleware que valida o token (rota restrita)
+const AuthMiddleware_1 = require("../middlewares/AuthMiddleware");
 // Criar a aplicação Express
 const router = express_1.default.Router();
 // Esquema de validação dos dados do usuário (usado no cadastro e na edição)
@@ -81,8 +83,9 @@ const createUserSchema = userSchema.shape({
         .min(6, "O campo senha deve ter no mínimo 6 caracteres!"),
 });
 // Listar os usuários com paginação
+// Rota restrita: precisa enviar o token no cabeçalho (Authorization: Bearer <token>)
 // Postman: GET http://localhost:8080/users?page=1&limit=10
-router.get("/users", (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+router.get("/users", AuthMiddleware_1.verifyToken, (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     try {
         // Obter o repositório da entidade Users
         const userRepository = data_source_1.AppDataSource.getRepository(Users_1.Users);

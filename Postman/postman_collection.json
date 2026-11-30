@@ -10,6 +10,52 @@
 			"name": "WEB2",
 			"item": [
 				{
+					"name": "Autenticação",
+					"item": [
+						{
+							"name": "Login",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"type": "text/javascript",
+										"exec": [
+											"// Salvar o token do login na variável {{token}} da coleção automaticamente",
+											"const res = pm.response.json();",
+											"if (res.user && res.user.token) {",
+											"    pm.collectionVariables.set(\"token\", res.user.token);",
+											"}"
+										]
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"email\":\"allysson@email.com\",\r\n    \"password\":\"123456\"\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{ambiente}}/",
+									"host": [
+										"{{ambiente}}"
+									],
+									"path": [
+										""
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
 					"name": "Situation",
 					"item": [
 						{
@@ -419,6 +465,16 @@
 											"value": "10"
 										}
 									]
+								},
+								"auth": {
+									"type": "bearer",
+									"bearer": [
+										{
+											"key": "token",
+											"value": "{{token}}",
+											"type": "string"
+										}
+									]
 								}
 							},
 							"response": []
@@ -710,6 +766,11 @@
 		{
 			"key": "ID",
 			"value": "1",
+			"type": "string"
+		},
+		{
+			"key": "token",
+			"value": "",
 			"type": "string"
 		}
 	]

@@ -13,6 +13,8 @@ import * as yup from "yup";
 import { Not } from "typeorm";
 // Importar o bcryptjs para criptografar a senha
 import bcrypt from "bcryptjs";
+// Importar o middleware que valida o token (rota restrita)
+import { verifyToken } from "../middlewares/AuthMiddleware";
 
 // Criar a aplicação Express
 const router = express.Router();
@@ -38,8 +40,9 @@ const createUserSchema = userSchema.shape({
 });
 
 // Listar os usuários com paginação
+// Rota restrita: precisa enviar o token no cabeçalho (Authorization: Bearer <token>)
 // Postman: GET http://localhost:8080/users?page=1&limit=10
-router.get("/users", async (req: Request, res: Response) => {
+router.get("/users", verifyToken, async (req: Request, res: Response) => {
   try {
     // Obter o repositório da entidade Users
     const userRepository = AppDataSource.getRepository(Users);
