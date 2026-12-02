@@ -8,12 +8,14 @@ import { Users } from "../entity/Users";
 import * as yup from "yup";
 // Importar o crypto (nativo do Node) para gerar a chave aleatória de recuperação
 import crypto from "crypto";
+// Importar o Nodemailer para enviar e-mail
+import nodemailer from "nodemailer";
 
 const router = express.Router()
 
 // Rota de login: o usuário envia e-mail e senha e recebe os dados com o token
 // Postman: POST http://localhost:8080/
-// Corpo (JSON): { "email": "allysson@email.com", "password": "123456" }
+// Corpo (JSON): { "email": "allyssonroque123@gmail.com", "password": "123456" }
 router.post("/", async (req: Request, res: Response) => {
   try {
     // Extrair o e-mail e a senha do corpo da requisição
@@ -50,7 +52,7 @@ router.post("/", async (req: Request, res: Response) => {
 
 // Rota para recuperar a senha: gera uma chave única e devolve o link para o usuário alterar a senha
 // Postman: POST http://localhost:8080/recover-password
-// Corpo (JSON): { "email": "allysson@email.com", "urlRecoverPassword": "http://localhost:3000/recover-password" }
+// Corpo (JSON): { "email": "allyssonroque123@gmail.com", "urlRecoverPassword": "http://localhost:3000/recover-password" }
 router.post("/recover-password", async (req: Request, res: Response) => {
   try {
     // Receber os dados enviados no corpo da requisição
@@ -87,10 +89,43 @@ router.post("/recover-password", async (req: Request, res: Response) => {
     // Salvar a chave no banco de dados
     await userRepository.save(user);
 
-    // Retornar o link para recuperar a senha
+    // Montar o link para recuperar a senha
+    const linkRecoverPassword = `${data.urlRecoverPassword}?email=${encodeURIComponent(data.email)}&key=${user.recoverPassword}`;
+
+    // Credenciais do servidor de e-mail (ficam no .env)
+    const transporter = nodemailer.createTransport({
+      host: process.env.EMAIL_HOST,
+      port: Number(process.env.EMAIL_PORT),
+      secure: false,
+      auth: {
+        user: process.env.EMAIL_USER,
+        pass: process.env.EMAIL_PASS,
+      },
+    });
+
+    // Conteúdo do e-mail (versão texto e versão HTML)
+    const messageContent = {
+      from: process.env.EMAIL_FROM,
+      to: data.email,
+      subject: "Recuperar senha",
+      text: `Prezado(a) ${user.name}\n\nInformamos que a sua solicitação de alteração de senha foi recebida com sucesso.\n\nClique ou copie o link para criar uma nova senha em nosso sistema: ${linkRecoverPassword}\n\nEsta mensagem foi enviada a você pela empresa ${process.env.APP}.\n\nVocê está recebendo porque está cadastrado no banco de dados da empresa ${process.env.APP}. Nenhum e-mail enviado pela empresa ${process.env.APP} tem arquivos anexados ou solicita o preenchimento de senhas e informações cadastrais.\n\n`,
+      html: `Prezado(a) ${escapeHtml(user.name)}<br><br>Informamos que a sua solicitação de alteração de senha foi recebida com sucesso.<br><br>Clique ou copie o link para criar uma nova senha em nosso sistema: <a href="${linkRecoverPassword}">${linkRecoverPassword}</a><br><br>Esta mensagem foi enviada a você pela empresa ${process.env.APP}.<br><br>Você está recebendo porque está cadastrado no banco de dados da empresa ${process.env.APP}. Nenhum e-mail enviado pela empresa ${process.env.APP} tem arquivos anexados ou solicita o preenchimento de senhas e informações cadastrais.<br><br>`,
+    };
+
+    // Enviar o e-mail
+    try {
+      await transporter.sendMail(messageContent);
+    } catch (emailError) {
+      // Não foi possível enviar o e-mail
+      res.status(500).json({
+        messagem: `E-mail não enviado, tente novamente ou entre em contato com o e-mail ${process.env.EMAIL_ADM}`,
+      });
+      return;
+    }
+
+    // E-mail enviado com sucesso (o link não volta mais na resposta, só vai por e-mail)
     res.status(200).json({
-      messagem: "Gerado o link para recuperar a senha!",
-      urlRecoverPassword: `${data.urlRecoverPassword}?email=${data.email}&key=${user.recoverPassword}`,
+      messagem: "E-mail enviado. Verifique sua caixa de entrada!",
     });
     return;
   } catch (error) {
@@ -109,6 +144,15 @@ router.post("/recover-password", async (req: Request, res: Response) => {
     return;
   }
 });
+
+// Evitar que o nome do usuário quebre o HTML do e-mail
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
 
 // Exportar a instrução da rota
 
