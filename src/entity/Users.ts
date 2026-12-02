@@ -17,6 +17,10 @@ export class Users {
     @Column()
     password!: string;
 
+    // Chave para recuperar a senha (fica nula até o usuário pedir a recuperação)
+    @Column({ type: "varchar", nullable: true, unique: true })
+    recoverPassword!: string | null;
+
     @ManyToOne(() => Situation, (situation) => situation.users)
     @JoinColumn({name: "situationId"})
     situation!: Situation;

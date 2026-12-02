@@ -52,6 +52,32 @@
 								}
 							},
 							"response": []
+						},
+						{
+							"name": "Recuperar Senha",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"email\":\"allysson@email.com\",\r\n    \"urlRecoverPassword\":\"http://localhost:3000/recover-password\"\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{ambiente}}/recover-password",
+									"host": [
+										"{{ambiente}}"
+									],
+									"path": [
+										"recover-password"
+									]
+								}
+							},
+							"response": []
 						}
 					]
 				},
