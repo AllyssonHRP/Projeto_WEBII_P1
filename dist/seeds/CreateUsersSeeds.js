@@ -8,14 +8,9 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
         step((generator = generator.apply(thisArg, _arguments || [])).next());
     });
 };
-var __importDefault = (this && this.__importDefault) || function (mod) {
-    return (mod && mod.__esModule) ? mod : { "default": mod };
-};
 Object.defineProperty(exports, "__esModule", { value: true });
 const Users_1 = require("../entity/Users");
 const Situations_1 = require("../entity/Situations");
-// Importar o bcryptjs para criptografar as senhas
-const bcryptjs_1 = __importDefault(require("bcryptjs"));
 class CreateUsersSeeds {
     // Função que conecta com o banco e cadastra os usuários
     run(dataSource) {
@@ -38,11 +33,12 @@ class CreateUsersSeeds {
             }
             // Dados dos usuários que serão cadastrados
             const users = [
-                { name: "Allysson", email: "allysson@email.com", password: yield bcryptjs_1.default.hash("123456", 10), situation },
-                { name: "Usuário Teste", email: "teste@email.com", password: yield bcryptjs_1.default.hash("123456", 10), situation },
+                { name: "Allysson", email: "allysson@email.com", password: "123456", situation },
+                { name: "Usuário Teste", email: "teste@email.com", password: "123456", situation },
             ];
             // Salvar os usuários no banco de dados
-            yield userRepository.save(users);
+            // Usar o create() para que a entidade criptografe a senha automaticamente (@BeforeInsert)
+            yield userRepository.save(userRepository.create(users));
             console.log("Seed concluído com sucesso: usuários cadastrados!");
         });
     }

@@ -11,8 +11,6 @@ import { PaginationService } from "../services/PaginationServices";
 import * as yup from "yup";
 // Importar o Not do TypeORM para ignorar o próprio ID na edição
 import { Not } from "typeorm";
-// Importar o bcryptjs para criptografar a senha
-import bcrypt from "bcryptjs";
 // Importar o middleware que valida o token (rota restrita)
 import { verifyToken } from "../middlewares/AuthMiddleware";
 
@@ -135,8 +133,7 @@ router.post("/users", async (req: Request, res: Response) => {
       return;
     }
 
-    // Criptografar a senha antes de salvar (peso 10)
-    data.password = await bcrypt.hash(data.password, 10);
+    // A senha é criptografada automaticamente pela entidade Users (@BeforeInsert)
 
     // Criar o novo usuário com os dados recebidos
     const newUser = userRepository.create({
@@ -287,8 +284,7 @@ router.patch("/users-password/:id", async (req: Request, res: Response) => {
       return;
     }
 
-    // Criptografar a nova senha (peso 10)
-    data.password = await bcrypt.hash(data.password, 10);
+    // A nova senha é criptografada automaticamente pela entidade Users (@BeforeUpdate)
 
     // Atualizar somente a senha
     userRepository.merge(user, { password: data.password });

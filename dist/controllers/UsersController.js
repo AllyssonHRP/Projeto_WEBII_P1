@@ -58,8 +58,6 @@ const PaginationServices_1 = require("../services/PaginationServices");
 const yup = __importStar(require("yup"));
 // Importar o Not do TypeORM para ignorar o próprio ID na edição
 const typeorm_1 = require("typeorm");
-// Importar o bcryptjs para criptografar a senha
-const bcryptjs_1 = __importDefault(require("bcryptjs"));
 // Importar o middleware que valida o token (rota restrita)
 const AuthMiddleware_1 = require("../middlewares/AuthMiddleware");
 // Criar a aplicação Express
@@ -165,8 +163,7 @@ router.post("/users", (req, res) => __awaiter(void 0, void 0, void 0, function* 
             });
             return;
         }
-        // Criptografar a senha antes de salvar (peso 10)
-        data.password = yield bcryptjs_1.default.hash(data.password, 10);
+        // A senha é criptografada automaticamente pela entidade Users (@BeforeInsert)
         // Criar o novo usuário com os dados recebidos
         const newUser = userRepository.create({
             name: data.name,
@@ -295,8 +292,7 @@ router.patch("/users-password/:id", (req, res) => __awaiter(void 0, void 0, void
             });
             return;
         }
-        // Criptografar a nova senha (peso 10)
-        data.password = yield bcryptjs_1.default.hash(data.password, 10);
+        // A nova senha é criptografada automaticamente pela entidade Users (@BeforeUpdate)
         // Atualizar somente a senha
         userRepository.merge(user, { password: data.password });
         // Salvar a alteração no banco de dados

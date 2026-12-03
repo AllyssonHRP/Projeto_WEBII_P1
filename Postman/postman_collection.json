@@ -78,6 +78,58 @@
 								}
 							},
 							"response": []
+						},
+						{
+							"name": "Validar Chave",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"email\":\"allysson@email.com\",\r\n    \"recoverPassword\":\"COLE_AQUI_A_CHAVE_DO_E-MAIL\"\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{ambiente}}/validate-recover-password",
+									"host": [
+										"{{ambiente}}"
+									],
+									"path": [
+										"validate-recover-password"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Atualizar Senha",
+							"request": {
+								"method": "PUT",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n    \"email\":\"allysson@email.com\",\r\n    \"recoverPassword\":\"COLE_AQUI_A_CHAVE_DO_E-MAIL\",\r\n    \"password\":\"123456\"\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{ambiente}}/update-password",
+									"host": [
+										"{{ambiente}}"
+									],
+									"path": [
+										"update-password"
+									]
+								}
+							},
+							"response": []
 						}
 					]
 				},

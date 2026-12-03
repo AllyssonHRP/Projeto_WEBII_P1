@@ -145,6 +145,135 @@ router.post("/recover-password", async (req: Request, res: Response) => {
   }
 });
 
+// Rota para validar a chave de recuperação de senha
+// Postman: POST http://localhost:8080/validate-recover-password
+// Corpo (JSON): { "email": "allysson@email.com", "recoverPassword": "chave recebida por e-mail" }
+router.post("/validate-recover-password", async (req: Request, res: Response) => {
+  try {
+    // Receber os dados enviados no corpo da requisição
+    const data = req.body;
+
+    // Validar o e-mail e a chave com o Yup
+    const schema = yup.object().shape({
+      email: yup.string()
+        .email("E-mail inválido!")
+        .required("O campo e-mail é obrigatório!"),
+      recoverPassword: yup.string()
+        .required("A chave é obrigatória!"),
+    });
+
+    await schema.validate(data, { abortEarly: false });
+
+    // Obter o repositório da entidade Users
+    const userRepository = AppDataSource.getRepository(Users);
+
+    // Buscar o usuário com o e-mail E a chave informados
+    const user = await userRepository.findOneBy({
+      email: data.email,
+      recoverPassword: data.recoverPassword,
+    });
+
+    // Se não encontrar, a chave é inválida
+    if (!user) {
+      res.status(400).json({
+        messagem: "A chave de recuperar senha é inválida!",
+      });
+      return;
+    }
+
+    // Chave válida
+    res.status(200).json({
+      messagem: "A chave de recuperar senha é válida!",
+    });
+    return;
+  } catch (error) {
+    // Erro de validação do Yup
+    if (error instanceof yup.ValidationError) {
+      res.status(400).json({
+        messagem: error.errors,
+      });
+      return;
+    }
+
+    // Erro de servidor
+    res.status(500).json({
+      messagem: "Erro ao validar a chave de recuperar senha!",
+    });
+    return;
+  }
+});
+
+// Rota para atualizar a senha usando a chave de recuperação
+// Postman: PUT http://localhost:8080/update-password
+// Corpo (JSON): { "email": "allysson@email.com", "recoverPassword": "chave recebida por e-mail", "password": "nova senha" }
+router.put("/update-password", async (req: Request, res: Response) => {
+  try {
+    // Receber os dados enviados no corpo da requisição
+    const data = req.body;
+
+    // Validar o e-mail, a chave e a nova senha com o Yup
+    const schema = yup.object().shape({
+      email: yup.string()
+        .email("E-mail inválido!")
+        .required("O campo e-mail é obrigatório!"),
+      recoverPassword: yup.string()
+        .required("A chave é obrigatória!"),
+      password: yup.string()
+        .required("O campo senha é obrigatório!")
+        .min(6, "O campo senha deve ter no mínimo 6 caracteres!"),
+    });
+
+    await schema.validate(data, { abortEarly: false });
+
+    // Obter o repositório da entidade Users
+    const userRepository = AppDataSource.getRepository(Users);
+
+    // Buscar o usuário com o e-mail E a chave informados
+    const user = await userRepository.findOneBy({
+      email: data.email,
+      recoverPassword: data.recoverPassword,
+    });
+
+    // Se não encontrar, a chave é inválida
+    if (!user) {
+      res.status(400).json({
+        messagem: "A chave de recuperar senha é inválida!",
+      });
+      return;
+    }
+
+    // Apagar a chave (para não ser usada de novo) e colocar a nova senha
+    // A senha é criptografada automaticamente pela entidade Users (@BeforeUpdate)
+    userRepository.merge(user, {
+      password: data.password,
+      recoverPassword: null,
+    });
+
+    // Salvar no banco de dados
+    await userRepository.save(user);
+
+    // Retornar sucesso
+    res.status(200).json({
+      messagem: "Senha atualizada com sucesso!",
+    });
+    return;
+  } catch (error) {
+    // Erro de validação do Yup
+    if (error instanceof yup.ValidationError) {
+      res.status(400).json({
+        messagem: error.errors,
+      });
+      return;
+    }
+
+    // Erro de servidor
+    res.status(500).json({
+      messagem: "Erro ao atualizar a senha!",
+    });
+    return;
+  }
+});
+
 // Evitar que o nome do usuário quebre o HTML do e-mail
 function escapeHtml(text: string): string {
   return text

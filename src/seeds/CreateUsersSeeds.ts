@@ -1,8 +1,6 @@
 import { DataSource } from "typeorm";
 import { Users } from "../entity/Users";
 import { Situation } from "../entity/Situations";
-// Importar o bcryptjs para criptografar as senhas
-import bcrypt from "bcryptjs";
 
 export default class CreateUsersSeeds {
   // Função que conecta com o banco e cadastra os usuários
@@ -31,12 +29,13 @@ export default class CreateUsersSeeds {
 
     // Dados dos usuários que serão cadastrados
     const users = [
-      { name: "Allysson", email: "allysson@email.com", password: await bcrypt.hash("123456", 10), situation },
-      { name: "Usuário Teste", email: "teste@email.com", password: await bcrypt.hash("123456", 10), situation },
+      { name: "Allysson", email: "allysson@email.com", password: "123456", situation },
+      { name: "Usuário Teste", email: "teste@email.com", password: "123456", situation },
     ];
 
     // Salvar os usuários no banco de dados
-    await userRepository.save(users);
+    // Usar o create() para que a entidade criptografe a senha automaticamente (@BeforeInsert)
+    await userRepository.save(userRepository.create(users));
 
     console.log("Seed concluído com sucesso: usuários cadastrados!");
   }

@@ -27,6 +27,18 @@ const Situations_1 = require("./Situations");
 // Importar o bcryptjs para comparar a senha
 const bcryptjs_1 = __importDefault(require("bcryptjs"));
 let Users = class Users {
+    loadOriginalPassword() {
+        this.originalPassword = this.password;
+    }
+    // Criptografar a senha automaticamente antes de cadastrar ou atualizar o usuário
+    // Só criptografa quando a senha é nova/alterada, para não criptografar de novo uma senha que já está criptografada
+    hashPassword() {
+        return __awaiter(this, void 0, void 0, function* () {
+            if (this.password && this.password !== this.originalPassword) {
+                this.password = yield bcryptjs_1.default.hash(this.password, 10);
+            }
+        });
+    }
     // Comparar a senha digitada com a senha criptografada salva no banco
     comparePassword(password) {
         return __awaiter(this, void 0, void 0, function* () {
@@ -68,6 +80,19 @@ __decorate([
     (0, typeorm_1.Column)({ type: "timestamp", default: () => "CURRENT_TIMESTAMP", onUpdate: "CURRENT_TIMESTAMP" }),
     __metadata("design:type", Number)
 ], Users.prototype, "updatedAt", void 0);
+__decorate([
+    (0, typeorm_1.AfterLoad)(),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", void 0)
+], Users.prototype, "loadOriginalPassword", null);
+__decorate([
+    (0, typeorm_1.BeforeInsert)(),
+    (0, typeorm_1.BeforeUpdate)(),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", Promise)
+], Users.prototype, "hashPassword", null);
 exports.Users = Users = __decorate([
     (0, typeorm_1.Entity)("users")
 ], Users);
