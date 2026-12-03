@@ -14,7 +14,8 @@ router.get("/products", async (req: Request, res: Response) => {
         const page = Number(req.query.page) || 1;
         const limit = Number(req.query.limit) || 5;
 
-        const result = await PaginationService.paginate(productRepository, page, limit, { id: "DESC" });
+        // Passando os dois relacionamentos para trazer a categoria e a situação de cada produto
+        const result = await PaginationService.paginate(productRepository, page, limit, { id: "DESC" }, ["productCategory", "productSituation"]);
 
         res.status(200).json(result);
         return;

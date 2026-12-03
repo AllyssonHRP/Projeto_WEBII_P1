@@ -1,4 +1,4 @@
-import { FindOptionsOrder, ObjectLiteral, Repository } from 'typeorm';
+import { FindOptionsOrder, FindOptionsRelations, ObjectLiteral, Repository } from 'typeorm';
 // Resultado da paginação
 interface PaginationResult<T> {
   error: boolean;
@@ -13,7 +13,8 @@ export class PaginationService<T> {
     repository: Repository<T>,
     page: number = 1,
     limit: number = 10,
-    order: FindOptionsOrder<T> = {}
+    order: FindOptionsOrder<T> = {},
+    relations?: string[] // relacionamentos opcionais (ex.: ["situation"]); pode ter vários
   ): Promise<PaginationResult<T>> {
     const totalRecords = await repository.count();
     const lastPage = Math.ceil(totalRecords / limit);
@@ -21,11 +22,17 @@ export class PaginationService<T> {
       throw new Error(`Página não encontrada! ${lastPage} páginas disponíveis.`);
     }
 
+    // Converter a lista de relacionamentos (ex.: ["situation"]) para o formato do TypeORM ({ situation: true })
+    const relationsOptions = relations
+      ? (relations.reduce((acc, relation) => ({ ...acc, [relation]: true }), {}) as FindOptionsRelations<T>)
+      : undefined;
+
     const offset = (page - 1) * limit;
     const data = await repository.find({
       take: limit,
       skip: offset,
       order,
+      relations: relationsOptions, // trazer os dados das tabelas relacionadas
     });
 
     return {

@@ -50,7 +50,8 @@ router.get("/users", verifyToken, async (req: Request, res: Response) => {
     const limit = Number(req.query.limit) || 10;
 
     // Buscar os usuários com paginação em ordem decrescente de ID
-    const result = await PaginationService.paginate(userRepository, page, limit, { id: "DESC" });
+    // Passando o relacionamento "situation" para trazer também os dados da situação do usuário
+    const result = await PaginationService.paginate(userRepository, page, limit, { id: "DESC" }, ["situation"]);
 
     // Retornar a lista de usuários
     res.status(200).json(result);

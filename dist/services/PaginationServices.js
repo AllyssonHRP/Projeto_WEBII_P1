@@ -12,17 +12,23 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.PaginationService = void 0;
 class PaginationService {
     static paginate(repository_1) {
-        return __awaiter(this, arguments, void 0, function* (repository, page = 1, limit = 10, order = {}) {
+        return __awaiter(this, arguments, void 0, function* (repository, page = 1, limit = 10, order = {}, relations // relacionamentos opcionais (ex.: ["situation"]); pode ter vários
+        ) {
             const totalRecords = yield repository.count();
             const lastPage = Math.ceil(totalRecords / limit);
             if (page > lastPage && lastPage > 0) {
                 throw new Error(`Página não encontrada! ${lastPage} páginas disponíveis.`);
             }
+            // Converter a lista de relacionamentos (ex.: ["situation"]) para o formato do TypeORM ({ situation: true })
+            const relationsOptions = relations
+                ? relations.reduce((acc, relation) => (Object.assign(Object.assign({}, acc), { [relation]: true })), {})
+                : undefined;
             const offset = (page - 1) * limit;
             const data = yield repository.find({
                 take: limit,
                 skip: offset,
                 order,
+                relations: relationsOptions, // trazer os dados das tabelas relacionadas
             });
             return {
                 error: false,

@@ -91,7 +91,8 @@ router.get("/users", AuthMiddleware_1.verifyToken, (req, res) => __awaiter(void 
         const page = Number(req.query.page) || 1;
         const limit = Number(req.query.limit) || 10;
         // Buscar os usuários com paginação em ordem decrescente de ID
-        const result = yield PaginationServices_1.PaginationService.paginate(userRepository, page, limit, { id: "DESC" });
+        // Passando o relacionamento "situation" para trazer também os dados da situação do usuário
+        const result = yield PaginationServices_1.PaginationService.paginate(userRepository, page, limit, { id: "DESC" }, ["situation"]);
         // Retornar a lista de usuários
         res.status(200).json(result);
         return;
