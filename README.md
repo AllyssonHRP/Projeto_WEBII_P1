@@ -1,4 +1,4 @@
-# Projeto_Aula01 — API REST com Node.js
+# Projeto_WEBII — API REST com Node.js
 
 API REST feita com **Node.js, Express, TypeScript, TypeORM e MySQL**. Ela faz o cadastro de situações, usuários e produtos, tem login com **token JWT**, senhas criptografadas com **bcrypt**, recuperação de senha por e-mail (**Nodemailer**), validação com **Yup** e paginação.
 
